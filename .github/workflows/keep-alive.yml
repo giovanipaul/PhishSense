@@ -1,7 +1,9 @@
 name: Keep portfolio demos warm
 on:
   schedule:
-    - cron: "*/5 8-19 * * 1-5"
+    # Every 10 min, 7 AM-11 PM ET daily (was weekdays 8-19 only,
+    # so demos went cold every evening and all weekend)
+    - cron: "*/10 7-23 * * *"
       timezone: America/New_York
   workflow_dispatch:
 permissions: {contents: read}
@@ -11,7 +13,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Wake PhishSense
-        run: curl --fail --silent --show-error --location --max-time 120 --output /dev/null https://phishsense-7ado.onrender.com/
+        # --retry handles Render returning 502 while spinning up,
+        # which is what failed the Dec 18 12:59 PM run
+        run: curl --fail --silent --show-error --location --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 --output /dev/null https://phishsense-7ado.onrender.com/
       - name: Wake ThreatLens preview
         if: always()
-        run: curl --fail --silent --show-error --location --max-time 120 --output /dev/null https://threatlens-5c5k.onrender.com/demo
+        run: curl --fail --silent --show-error --location --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 --output /dev/null https://threatlens-5c5k.onrender.com/demo
