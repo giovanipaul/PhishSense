@@ -45,8 +45,8 @@ public class TrainingProgressCookie {
     }
 
     private void write(HttpServletRequest request, HttpServletResponse response, String value, Duration maxAge) {
-        ResponseCookie cookie = ResponseCookie.from(NAME, value).httpOnly(true).sameSite("Lax").path("/")
-                .secure(request.isSecure()).maxAge(maxAge).build();
+        ResponseCookie cookie = ResponseCookie.from(NAME, value).httpOnly(true).sameSite("None").partitioned(true).path("/")
+                .secure(true).maxAge(maxAge).build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 }
