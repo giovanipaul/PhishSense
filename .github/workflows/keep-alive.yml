@@ -1,13 +1,11 @@
 name: Keep portfolio demos warm
 on:
   schedule:
-    # Every 10 min, 9 AM-6:50 PM ET daily (trimmed Dec 26, 2026).
-    # Was 7 AM-11:50 PM: ~17 awake-hours x 2 services = ~34 free
-    # instance-hours/day, over Render's 750/month free cap
-    # (631 used by Dec 26, 3 AM ET; January would need ~1,054).
-    # 9 AM-7 PM awake = ~20/day, ~620 in a 31-day month, leaving
-    # headroom for visitor wake-ups outside the window.
-    - cron: "*/10 9-18 * * *"
+    # Every 10 min, weekdays 9 AM-4:50 PM ET (trimmed Dec 30, 2026
+    # after both Render services were suspended for exceeding the
+    # 750 free instance-hours cap; weekdays 9-5 is about 350
+    # instance-hours/month).
+    - cron: "*/10 9-16 * * 1-5"
       timezone: America/New_York
   workflow_dispatch:
 permissions: {contents: read}
@@ -18,8 +16,8 @@ jobs:
     steps:
       - name: Wake PhishSense
         # --retry handles Render returning 502 while spinning up,
-        # which is what failed the Dec 18 12:59 PM run
-        run: curl --fail --silent --show-error --location --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 --output /dev/null https://phishsense-7ado.onrender.com/
+        # which is what failed the Dec 18 12:55 AM run
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 --location --output /dev/null https://phishsense-7ado.onrender.com/
       - name: Wake ThreatLens preview
         if: always()
-        run: curl --fail --silent --show-error --location --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 --output /dev/null https://threatlens-5c5k.onrender.com/demo
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 20 --retry-all-errors --max-time 120 --location --output /dev/null https://threatlens-preview.onrender.com/
